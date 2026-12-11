@@ -19,4 +19,7 @@ with tempfile.TemporaryDirectory() as t:
     # drift is detected: tampered PROMPT.md fails --check
     shutil.copy(ROOT / "site/index.html", t / "site/index.html"); (t / "PROMPT.md").write_text("stale")
     assert run(t, "--check").returncode != 0, "--check missed a stale PROMPT.md"
+    # 34b: a reworded sentence must fail loudly, not leave the chatbot prompt unreplaced
+    (t / "site/index.html").write_text((ROOT / "site/index.html").read_text().replace("Never answer from memory.", "Do not answer from memory.", 1))
+    r = run(t); assert r.returncode != 0 and "SEARCH_SENTENCE" in r.stderr, f"reworded sentence not caught: {r.stderr[-300:]}"
 print("export-prompt checks ok")

@@ -430,7 +430,7 @@ function loadSaved(){
       el.querySelector(".remove").onclick = () => { writeSaved(readSaved().filter(r => r.id !== rec.id)); loadSaved(); };
       list.appendChild(el);
     }
-  } catch {}
+  } catch (e) { console.error("loadSaved failed:", e); }
 }
 loadSaved();
 

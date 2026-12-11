@@ -52,7 +52,7 @@ Console → workspace switcher → *Create workspace* (call it `health-page`) �
 **2. Store the key at here.now, pinned so it can only ever be sent to Anthropic.**
 ```bash
 read -rs "NEW_KEY?Anthropic key (hidden): "; echo     # zsh; in bash: read -rsp "Anthropic key (hidden): " NEW_KEY
-printf '{"value":"%s","allowedUpstreams":["api.anthropic.com"]}' "${NEW_KEY:?}" | curl -sS -o /dev/null -w '%{http_code}\n' -X PUT https://here.now/api/v1/me/variables/ANTHROPIC_API_KEY \
+printf '%s' "${NEW_KEY:?}" | python3 -c 'import json,sys; print(json.dumps({"value": sys.stdin.read(), "allowedUpstreams": ["api.anthropic.com"]}))' | curl -sS -o /dev/null -w '%{http_code}\n' -X PUT https://here.now/api/v1/me/variables/ANTHROPIC_API_KEY \
   -H "Authorization: Bearer $(cat ~/.herenow/credentials)" -H 'content-type: application/json' \
   -d @-
 unset NEW_KEY
@@ -71,7 +71,7 @@ Check the finalize output has no `warnings` — an invalid `.herenow/` manifest 
 **5. Password-protect it** (replace the slug and choose a password):
 ```bash
 read -rs "SITE_PW?Site password (hidden): "; echo     # zsh; in bash: read -rsp "Site password (hidden): " SITE_PW
-printf '{"password":"%s"}' "${SITE_PW:?}" | curl -sS -o /dev/null -w '%{http_code}\n' -X PATCH https://here.now/api/v1/publish/YOUR-SLUG/metadata \
+printf '%s' "${SITE_PW:?}" | python3 -c 'import json,sys; print(json.dumps({"password": sys.stdin.read()}))' | curl -sS -o /dev/null -w '%{http_code}\n' -X PATCH https://here.now/api/v1/publish/YOUR-SLUG/metadata \
   -H "Authorization: Bearer $(cat ~/.herenow/credentials)" -H 'content-type: application/json' \
   -d @-
 unset SITE_PW

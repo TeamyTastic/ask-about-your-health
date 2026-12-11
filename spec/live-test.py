@@ -54,6 +54,7 @@ bad = [x for x in c if not allowed(x)]
 for x in c: print("  ", "OK " if x not in bad else "BAD", x)
 assert c, "no citations at all"; assert not bad, f"off-allowlist citations: {bad}"
 assert "## Short answer" in t, "missing fixed shape"; assert not re.search(r"\bmg\b|\d+\s*(mg|g|tablets?)\s+(a|per)\s+day", t, re.I), "looks like a dose"
+pathlib.Path(__file__).with_name("compare").mkdir(exist_ok=True)
 pathlib.Path(__file__).with_name("compare").joinpath(MODEL+".md").write_text("# "+MODEL+"\n\n"+t+"\n\n## citations\n"+"\n".join(c)+"\n")
 print("--- answer head ---\n" + t[:700]); print("words:", len(t.split()))
 if os.environ.get("ONLY_Q1"): sys.exit(0)

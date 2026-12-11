@@ -51,11 +51,13 @@ Console → workspace switcher → *Create workspace* (call it `health-page`) �
 
 **2. Store the key at here.now, pinned so it can only ever be sent to Anthropic.**
 ```bash
-curl -sS -o /dev/null -w '%{http_code}\n' -X PUT https://here.now/api/v1/me/variables/ANTHROPIC_API_KEY \
+read -rs "NEW_KEY?Anthropic key (hidden): "; echo     # zsh; in bash: read -rsp "Anthropic key (hidden): " NEW_KEY
+printf '%s' "${NEW_KEY:?}" | python3 -c 'import json,sys; print(json.dumps({"value": sys.stdin.read(), "allowedUpstreams": ["api.anthropic.com"]}))' | curl -sS -o /dev/null -w '%{http_code}\n' -X PUT https://here.now/api/v1/me/variables/ANTHROPIC_API_KEY \
   -H "Authorization: Bearer $(cat ~/.herenow/credentials)" -H 'content-type: application/json' \
-  -d '{"value":"PASTE-KEY-HERE","allowedUpstreams":["api.anthropic.com"]}'
+  -d @-
+unset NEW_KEY
 ```
-Expect `200`. Then clear that line from your shell history (`history -d $(history 1 | awk '{print $1}')`).
+Expect `200`. The key is typed at a hidden prompt and piped on stdin (`printf` is a shell builtin), so it is not in shell history or in curl's argument list. The here.now credentials token is still in curl's arguments while the command runs.
 
 **3. Configure the page.** In `site/index.html`, near the top of the `<script>`, set `CONTACT_EMAIL` (or `""` to hide it), optionally `RESEARCH_NOTEBOOK_URL`, and check `ALLOWED_DOMAINS` — the list is UK-specific by design; change it for your country's health service.
 
@@ -68,9 +70,11 @@ Check the finalize output has no `warnings` — an invalid `.herenow/` manifest 
 
 **5. Password-protect it** (replace the slug and choose a password):
 ```bash
-curl -sS -o /dev/null -w '%{http_code}\n' -X PATCH https://here.now/api/v1/publish/YOUR-SLUG/metadata \
+read -rs "SITE_PW?Site password (hidden): "; echo     # zsh; in bash: read -rsp "Site password (hidden): " SITE_PW
+printf '%s' "${SITE_PW:?}" | python3 -c 'import json,sys; print(json.dumps({"password": sys.stdin.read()}))' | curl -sS -o /dev/null -w '%{http_code}\n' -X PATCH https://here.now/api/v1/publish/YOUR-SLUG/metadata \
   -H "Authorization: Bearer $(cat ~/.herenow/credentials)" -H 'content-type: application/json' \
-  -d '{"password":"CHOOSE-A-WORD"}'
+  -d @-
+unset SITE_PW
 ```
 The password also gates the API route, so the paid key can't be used without it.
 Limits: 4 web searches per question, and the proxy route allows 20 questions per hour per IP address.

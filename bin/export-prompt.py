@@ -13,6 +13,8 @@ SEARCH_SENTENCE = "You have web search restricted to trusted UK and academic med
 SEARCH_REPLACEMENT = "Use web search on every question and read ONLY these sites: " + ", ".join(domains) + ". If a result is from any other site, ignore it. Never answer from memory."
 SOURCES_SENTENCE = "Do not write a sources or references section and do not paste URLs; the page builds the sources list from your citations."
 SOURCES_REPLACEMENT = "At the end, list the pages you actually read, with their full web addresses. If you did not read any page from the sites above, say so and stop."
+for name, sentence in (("SEARCH_SENTENCE", SEARCH_SENTENCE), ("SOURCES_SENTENCE", SOURCES_SENTENCE)):
+    if sentence not in system: sys.exit(f"export-prompt: {name} no longer appears in the SYSTEM prompt in site/index.html; update it here")
 chatbot_version = system.replace(SEARCH_SENTENCE, SEARCH_REPLACEMENT).replace(SOURCES_SENTENCE, SOURCES_REPLACEMENT)
 out = f"""# The prompt
 
